@@ -1,22 +1,16 @@
 import eye from "@assets/icons/eye.gif";
 import "./Warning.css";
-// import { useState } from "react";
+import { useState } from "react";
 export function Warning() {
- //  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(true);
   return (
     <>
-      {/* {isVisible && (*/}
+       {isVisible && 
         <div className="warning-container">
           <div className="doted-container warning">
             <img width="110" src={eye} alt="ojito" />
             <h4>¿hola? ¿como has llegado aquí?</h4>
-            <p> Quería decir que la pagina actualmente esta en "Mantenimiento".
-              <br />¿Pero que mantenimiento?
-              <p> Uno llamado: Unviersidad.
-              </p>
-              <p> Tengo muchas ideas, pero no tengo tiempo. Diciembre-enero-febrero :3</p>
-            </p>
-          {/*  <p>
+            <p>
               Esta página simplemente está en un desarrollo *muy* maduro. El
               acceso en sí es limitado.
               <br />
@@ -48,10 +42,10 @@ export function Warning() {
               <br /> Cualquier error, sugerencia o simplemente que tengas ganas
               de hablarme, te dejo mi Discord: venus.s.s
             </p>
-             <button onClick={() => setIsVisible(false)}>Entiendo</button> */}
+             <button onClick={() => setIsVisible(false)}>Entiendo</button>
           </div>
         </div>
-      {/*)}*/}
+      }
     </>
   );
 }
