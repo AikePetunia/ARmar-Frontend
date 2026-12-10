@@ -85,7 +85,11 @@ export function Search() {
     const query = searchedProduct ?? "";
     // se puede buscar sin texto, solo con etiquetas, orden o precio
     const hasFilters =
-      searchParams.get("tags") || sortBy || minPrice || maxPrice;
+      searchParams.get("tags") ||
+      searchParams.get("province") ||
+      sortBy ||
+      minPrice ||
+      maxPrice;
     if (!query && !hasFilters) {
       navigate("/");
       return;
@@ -136,7 +140,12 @@ export function Search() {
 
   // Sin resultados y sin filtros no se muestra el panel. Si los filtros son los
   // que dejaron la lista vacia, el panel queda para poder limpiarlos.
-  const hasFilters = !!(sortBy || minPrice || maxPrice);
+  const hasFilters = !!(
+    sortBy ||
+    minPrice ||
+    maxPrice ||
+    searchParams.get("province")
+  );
   const isPhone = window.innerWidth <= 768;
 
   return (

@@ -1,6 +1,6 @@
 export const tagging1 = [
   {
-    type: "Hardware",
+    type: "Componentes",
     icon: "fa-solid fa-microchip fa-sm",
   },
   {
@@ -30,10 +30,6 @@ export const tagging1 = [
 ];
 
 export const tagging2 = [
-  {
-    type: "Mi ubicación",
-    icon: "fa-solid fa-location-dot fa-sm",
-  },
   {
     type: "Usados/outlet",
     icon: "fa-solid fa-box-open fa-sm",

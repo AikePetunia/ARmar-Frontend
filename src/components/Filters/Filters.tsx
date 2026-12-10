@@ -3,7 +3,7 @@ import { TagFilters } from "./TagFilters";
 import { readTags } from "./tags";
 import { useSearchParams } from "react-router-dom";
 import { useId, useState } from "react";
-import { SORT_OPTIONS, normalizeFilters, onlyDigits, type PriceFilters } from "./filterOptions";
+import { PROVINCES, SORT_OPTIONS, normalizeFilters, onlyDigits, type PriceFilters } from "./filterOptions";
 
 export function Filters({ onApply }: { onApply?: () => void }) {
   const id = useId();
@@ -14,6 +14,7 @@ export function Filters({ onApply }: { onApply?: () => void }) {
     sort: searchParams.get("sort") ?? "",
     minPrice: searchParams.get("minPrice") ?? "",
     maxPrice: searchParams.get("maxPrice") ?? "",
+    province: searchParams.get("province") ?? "",
   });
 
   const [draftTags, setDraftTags] = useState(() => readTags(searchParams));
@@ -22,6 +23,7 @@ export function Filters({ onApply }: { onApply?: () => void }) {
     !!searchParams.get("sort") ||
     !!searchParams.get("minPrice") ||
     !!searchParams.get("maxPrice") ||
+    !!searchParams.get("province") ||
     !!searchParams.get("tags") ||
     draftTags.length > 0;
 
@@ -81,7 +83,7 @@ export function Filters({ onApply }: { onApply?: () => void }) {
     next.delete("tags");
     next.delete("page");
     setSearchParams(next);
-    setDraftFilters({ sort: "", minPrice: "", maxPrice: "" });
+    setDraftFilters({ sort: "", minPrice: "", maxPrice: "", province: "" });
     setDraftTags([]);
   };
 
@@ -149,6 +151,24 @@ export function Filters({ onApply }: { onApply?: () => void }) {
               className="generic-input"
             />
           </div>
+        </div>
+        <div className="filter-group">
+          <label htmlFor={`${id}-province`} className="filter-title">
+            Provincia
+          </label>
+          <select
+            id={`${id}-province`}
+            value={draftFilters.province}
+            onChange={(e) => handleChange("province", e.target.value)}
+            className="generic-select"
+          >
+            <option value="">Todas</option>
+            {PROVINCES.map((province) => (
+              <option key={province} value={province}>
+                {province}
+              </option>
+            ))}
+          </select>
         </div>
         <TagFilters selected={draftTags} onToggle={toggleTag} />
         <button

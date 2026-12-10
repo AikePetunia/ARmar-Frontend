@@ -32,6 +32,7 @@ export function SearchBar() {
     sort: searchParams.get("sort") ?? "",
     minPrice: searchParams.get("minPrice") ?? "",
     maxPrice: searchParams.get("maxPrice") ?? "",
+    province: searchParams.get("province") ?? "",
   });
 
   // En /search los filtros se manejan en la barra lateral: aca no hay panel,
@@ -42,13 +43,14 @@ export function SearchBar() {
         sort: searchParams.get("sort") ?? "",
         minPrice: searchParams.get("minPrice") ?? "",
         maxPrice: searchParams.get("maxPrice") ?? "",
+        province: searchParams.get("province") ?? "",
       }
     : filters;
   const searchTags = isSearchPage
     ? readTags(searchParams)
     : [...new Set([...activeTags, ...extraTags])];
 
-  // alcanza con texto, una etiqueta, un orden o un precio para poder buscar
+  // alcanza con texto, una etiqueta, un orden, un precio o una provincia para poder buscar
   const canSearch =
     !text.includes("*") &&
     (text.trim() !== "" ||

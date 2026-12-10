@@ -31,13 +31,13 @@ export function Footer() {
             </p>
           </div>
         </div>
-      </footer>
-      <div className="warnings">
+        <div className="warnings">
         <a href="https://github.com/AikePetunia/AAS-Frontend#contribuciones-y-apoyo">
           Apoya el proyecto desde aca 🧉
         </a>
       </div>
-
+      </footer>
+      <br />
       <br />
       <br />
     </>

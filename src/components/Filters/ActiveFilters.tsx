@@ -3,12 +3,13 @@ import { SORT_OPTIONS } from "./filterOptions";
 
 const money = (value: string) => `$${Number(value).toLocaleString("es-AR")}`;
 
-// Cantidad de resultados y un chip por cada filtro de orden/precio aplicado.
+// Cantidad de resultados y un chip por cada filtro de orden/precio/provincia aplicado.
 export function ActiveFilters({ total }: { total: number }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const sort = searchParams.get("sort");
   const min = searchParams.get("minPrice");
   const max = searchParams.get("maxPrice");
+  const province = searchParams.get("province");
 
   const chips = [
     sort && {
@@ -17,6 +18,7 @@ export function ActiveFilters({ total }: { total: number }) {
     },
     min && { key: "minPrice", label: `Desde ${money(min)}` },
     max && { key: "maxPrice", label: `Hasta ${money(max)}` },
+    province && { key: "province", label: province },
   ].filter((chip) => !!chip);
 
   const remove = (key: string) => {

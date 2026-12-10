@@ -1,5 +1,6 @@
 import { useId } from "react";
 import {
+  PROVINCES,
   SORT_OPTIONS,
   onlyDigits,
   type PriceFilters,
@@ -101,6 +102,24 @@ export function TagInputs({
               {SORT_OPTIONS.map(({ value, label }) => (
                 <option key={value} value={value}>
                   {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="ti__price-sort">
+            <label htmlFor={`${id}-province`} className="ti__filter-title">
+              Provincia
+            </label>
+            <select
+              id={`${id}-province`}
+              value={filters.province}
+              onChange={(e) => handleFilter("province", e.target.value)}
+              className="generic-select"
+            >
+              <option value="">Todas</option>
+              {PROVINCES.map((province) => (
+                <option key={province} value={province}>
+                  {province}
                 </option>
               ))}
             </select>
