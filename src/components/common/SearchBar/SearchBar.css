@@ -47,26 +47,112 @@
   flex-direction: column;
 }
 
-.sb__tagging {
+/* contiene el panel y la pestaña, asi la pestaña se centra con el alto real */
+.sb__dropdown {
   position: absolute;
   top: 100%;
   left: 0;
-  width: 100%; 
+  width: 100%;
+  z-index: 10;
+}
+
+.sb__tagging {
   margin-top: 8px; 
   background: rgba(20, 20, 20, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-bottom-left-radius: 10px;
   border-bottom-right-radius: 10px;
   overflow-y: auto;
-  z-index: 10;
+  max-height: calc(100vh - 90px);
+  max-height: calc(100dvh - 90px);
+  overscroll-behavior: contain;
   padding: 16px;
   display: flex;
   flex-direction: column;
 }
 
+/*
+  El color y la forma van en ::before porque el clip-path recortaria
+  el bloom si estuviera en el mismo boton.
+*/
+.sb__search-tab {
+  position: absolute;
+  /* centrada en el panel; +4px compensa su margin-top de 8px */
+  top: calc(50% + 4px);
+  translate: 0 -50%;
+  left: 100%;
+  z-index: 10;
+  width: 45px;
+  height: 50px;
+  padding: 0 14px 0 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-zinc-950);
+  font-size: 1.1rem;
+  filter: drop-shadow(0 0 0 transparent);
+  /* al activarse sale con un pequeño rebote */
+  transition:
+    width 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    padding 320ms ease,
+    font-size 320ms ease,
+    color 250ms ease,
+    filter 200ms ease;
+}
+
+.sb__search-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-gray-100);
+  clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%);
+  transition: background-color 250ms ease;
+}
+
+.sb__search-tab:hover {
+  transform: none;
+  filter: drop-shadow(0 0 8px rgba(243, 244, 246, 0.6));
+}
+
+.sb__search-tab > i {
+  padding: 0;
+}
+
+/* apagada: se guarda sin rebote */
+.sb__search-tab:disabled {
+  width: 35px;
+  padding-right: 8px;
+  color: var(--color-gray-500);
+  font-size: 0.7rem;
+  cursor: not-allowed;
+  filter: drop-shadow(0 0 0 transparent);
+  transition-timing-function: ease;
+}
+
+.sb__search-tab:disabled::before {
+  background: var(--color-zinc-800);
+}
+
+.sb__search-tab:focus-visible::before {
+  background: var(--color-lime-400);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb__search-tab,
+  .sb__search-tab::before {
+    transition: none;
+  }
+}
+
+/* en mobile el panel es mas angosto para que la pestaña entre al costado */
+@media (max-width: 768px) {
+  .sb__dropdown {
+    width: calc(100% - 45px);
+  }
+}
+
 .sb__tagging-1, .sb__tagging-2 {
   display: flex;
-  flex-direction: c;
   gap: 8px;
   align-items: center;
   flex-wrap: wrap; 
@@ -102,7 +188,12 @@
     width: min(80%, 980px);
     align-content: center;
   }
-    .sb__tagging h2 {
+
+  .main-navbar .sb__search-wrapper {
+    position: static;
+  }
+
+  .sb__tagging h2 {
     font-size: 1rem;
   }
 }

@@ -2,6 +2,7 @@ import { Navbar } from "@components/common/Navbar/Navbar";
 import { Footer } from "@components/common/Footer/Footer";
 import { ProductModal } from "@components/common/ProductModal/ProductModal";
 import { Filters } from "@components/Filters/Filters";
+import { ActiveFilters } from "@components/Filters/ActiveFilters";
 import { getProducts } from "@/hooks/getProducts";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -81,15 +82,18 @@ export function Search() {
   };
 
   useEffect(() => {
-    const query = searchedProduct;
-    if (!query || query === "") {
+    const query = searchedProduct ?? "";
+    // se puede buscar sin texto, solo con etiquetas, orden o precio
+    const hasFilters =
+      searchParams.get("tags") || sortBy || minPrice || maxPrice;
+    if (!query && !hasFilters) {
       navigate("/");
       return;
     } 
     const filters: string[] = [];
-    if (sortBy) filters.push(`sort=${sortBy}`);
-    if (minPrice) filters.push(`minPrice=${minPrice}`);
-    if (maxPrice) filters.push(`maxPrice=${maxPrice}`);
+    if (sortBy) filters.push(`sort=${encodeURIComponent(sortBy)}`);
+    if (minPrice) filters.push(`minPrice=${encodeURIComponent(minPrice)}`);
+    if (maxPrice) filters.push(`maxPrice=${encodeURIComponent(maxPrice)}`);
 
     let cancelled = false;
 
@@ -130,14 +134,15 @@ export function Search() {
 
   const pageList = buildPageList(page, totalPages);
 
-  // si no hay products, no hay filtros.  Muestra "No h"
-  // si no hay products, los filtros tienen una posicion distinta.
-  const isPhone = window.innerWidth <= 758;
+  // Sin resultados y sin filtros no se muestra el panel. Si los filtros son los
+  // que dejaron la lista vacia, el panel queda para poder limpiarlos.
+  const hasFilters = !!(sortBy || minPrice || maxPrice);
+  const isPhone = window.innerWidth <= 768;
 
   return (
     <>
       <Navbar />
-      {products.length === 0 ? (
+      {products.length === 0 && !hasFilters ? (
         <div className="sr__container error">
           <NotFound
             message="No se encontraron productos ):"
@@ -156,33 +161,42 @@ export function Search() {
               </button>
 
               <div className="sr__filter-mobile-container">
-                {showMobileFilter ? <Filters /> : ""}
+                {showMobileFilter ? (
+                  <Filters
+                    key={searchParams.toString()}
+                    onApply={() => setShowMobileFilter(false)} />
+                ) : (
+                  ""
+                )}
               </div>
             </>
           ) : (
             ""
           )}
           <div className="sr__container">
-            {isPhone ? "" : <Filters />}
+            {isPhone ? "" : <Filters key={searchParams.toString()} />}
 
-            <div className="pm__grid">
+            <div className="sr__results">
+              <ActiveFilters total={totalHits} />
               {products.length != 0 ? (
-                products.map((product) => (
-                  <ProductModal
-                    key={product.listing_id}
-                    listing_id={product.listing_id}
-                    store_id={product.store_id}
-                    store_url={product.store_url}
-                    trust_factor={product.trust_factor}
-                    product_url={product.product_url}
-                    image_url={product.image_url}
-                    title_raw={product.title_raw}
-                    last_price={product.last_price}
-                    store_image_url={product.store_image_url}
-                  />
-                ))
+                <div className="pm__grid">
+                  {products.map((product) => (
+                    <ProductModal
+                      key={product.listing_id}
+                      listing_id={product.listing_id}
+                      store_id={product.store_id}
+                      store_url={product.store_url}
+                      trust_factor={product.trust_factor}
+                      product_url={product.product_url}
+                      image_url={product.image_url}
+                      title_raw={product.title_raw}
+                      last_price={product.last_price}
+                      store_image_url={product.store_image_url}
+                    />
+                  ))}
+                </div>
               ) : (
-                <div className="sr__container error">
+                <div className="sr__empty">
                   <NotFound
                     message="No se encontraron productos ):"
                     query={searchedProduct ?? ""}

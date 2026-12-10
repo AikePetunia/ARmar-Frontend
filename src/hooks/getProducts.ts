@@ -12,7 +12,7 @@ export async function getProducts(
   const filterString = filter.length > 0 ? `&${filter.join("&")}` : "";
   const offsetProducts = offset != 0 ? `&offset=${offset}` : "";
   const response = await fetch(
-    API_LINK + `products?q=${param}${filterString}${offsetProducts}`,
+    API_LINK + `products?q=${encodeURIComponent(param)}${filterString}${offsetProducts}`,
   );
 
   if (!response.ok) {

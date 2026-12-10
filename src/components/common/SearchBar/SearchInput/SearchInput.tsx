@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useImperativeHandle, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./SearchInput.css";
+import {
+  normalizeFilters,
+  type PriceFilters,
+} from "@components/Filters/filterOptions";
 
 const messages = [
   "Ryzen 5 7600x...",
@@ -11,15 +15,28 @@ const messages = [
   "Hatsune Miku...",
 ];
 
-export function SearchInput() {
-  const [searchedProduct] = useSearchParams();
-  const q = searchedProduct.get("q") ?? "";
+type SearchInputProps = {
+  text: string;
+  onTextChange: (text: string) => void;
+  filters: PriceFilters;
+  tags: string[];
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  submitRef: React.RefObject<(() => void) | null>;
+  onOpen: () => void;
+  onSearch: () => void;
+};
 
+export function SearchInput({
+  text,
+  onTextChange,
+  filters,
+  tags,
+  inputRef,
+  submitRef,
+  onOpen,
+  onSearch,
+}: SearchInputProps) {
   const navigate = useNavigate();
-  const [errorMessage, setErrorMessage] = useState("");
-
-  let [text, setText] = useState(q);
-
   const [index, setIndex] = useState(0);
   const [subIndex, setSubIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -45,9 +62,8 @@ export function SearchInput() {
     return () => clearTimeout(timeout);
   }, [subIndex, isDeleting, index]);
 
-  const handleChange = (event: any) => {
-    setText(event.target.value);
-    if (errorMessage) setErrorMessage("");
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    onTextChange(event.target.value);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -61,19 +77,38 @@ export function SearchInput() {
   };
 
   const executeSearch = () => {
-    text = text.trim();
-    if (text == "" || text.includes("*")) {
-      // querys
-      setErrorMessage("Debes realizar una búsqueda.");
-      navigate("/");
-    } else {
-      navigate(`/search?q=${text}`);
+    const query = text.trim();
+    const hasFilters =
+      tags.length > 0 || Object.values(filters).some(Boolean);
+    if (query.includes("*") || (query === "" && !hasFilters)) {
+      // sin texto ni filtros no hay busqueda: se deja el cursor en el campo
+      inputRef.current?.focus();
+      return;
     }
+
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    Object.entries(normalizeFilters(filters)).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+    });
+    if (tags.length) params.set("tags", tags.join(","));
+
+    inputRef.current?.blur();
+    onSearch();
+    navigate(`/search?${params}`);
   };
+
+  // Para que Enter en los campos de precio tambien busque.
+  useImperativeHandle(submitRef, () => executeSearch);
+
   return (
     <>
       <input
+        ref={inputRef}
         type="text"
+        enterKeyHint="search"
+        onFocus={onOpen}
+        onClick={onOpen}
         placeholder={messages[index].substring(0, subIndex)}
         aria-label="Search"
         className="sb__search-input"
@@ -85,6 +120,7 @@ export function SearchInput() {
 
       <button
         onClick={handleClick}
+        aria-label="Buscar"
         style={{ padding: "0px", background: "transparent" }}
       >
         <i className="fa-solid fa-magnifying-glass search-icon"></i>

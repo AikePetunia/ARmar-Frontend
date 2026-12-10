@@ -1,83 +1,91 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
+import type { PriceFilters } from "@components/Filters/filterOptions";
+import {
+  EXTRA_TAGS,
+  readTags,
+  tagging1,
+  tagging2,
+} from "@components/Filters/tags";
 import { TagItem } from "./TagItem/TagItem";
 import TagInputs from "./TagInputs/TagInputs";
 import { SearchInput } from "./SearchInput/SearchInput";
 
 import "./SearchBar.css";
 
-const tagging1 = [
-  {
-    type: "Hardware",
-    icon: "fa-solid fa-microchip fa-sm",
-  },
-  {
-    type: "Periférico",
-    icon: "fa-solid fa-keyboard fa-sm",
-  },
-  {
-    type: "Setup",
-    icon: "fa-solid fa-desktop fa-sm",
-  },
-  {
-    type: "Friki",
-    icon: "fa-solid fa-dice-d20 fa-sm",
-  },
-  {
-    type: "Accesorios",
-    icon: "fa-solid fa-headphones fa-sm",
-  },
-  {
-    type: "Consolas",
-    icon: "fa-solid fa-gamepad fa-sm",
-  },
-  {
-    type: "Oficina",
-    icon: "fa-solid fa-briefcase fa-sm",
-  },
-];
-
-const tagging2 = [
-  {
-    type: "Mi ubicación",
-    icon: "fa-solid fa-location-dot fa-sm",
-  },
-  {
-    type: "Usados/outlet",
-    icon: "fa-solid fa-box-open fa-sm",
-  },
-  {
-    type: "Hogar",
-    icon: "fa-solid fa-house fa-sm",
-  },
-  {
-    type: "Combos",
-    icon: "fa-solid fa-boxes-stacked fa-sm",
-  },
-  {
-    type: "Simuladores",
-    icon: "fa-solid fa-vr-cardboard fa-sm",
-  },
-  {
-    type: "Gameroom",
-    icon: "fa-solid fa-couch fa-sm",
-  },
-];
-
 export function SearchBar() {
   // const [errorMessage, setErrorMessage] = useState("");
+  const [searchParams] = useSearchParams();
   const [isFloating, setIsFloating] = useState(false);
-  const [isMobile] = useState(() => window.innerWidth <= 768);
-  const isDrawerMode = isFloating || isMobile;
-  const [isMenuOpen] = useState(false);
   const [taggingOpened, setTaggingOpened] = useState(false);
+  const [text, setText] = useState(searchParams.get("q") ?? "");
 
+  // El estado vive aca para que no se pierda al cerrar el panel.
+  // Las etiquetas van a la URL, pero el backend todavia no filtra por ellas.
+  const [activeTags, setActiveTags] = useState(() =>
+    readTags(searchParams).filter((t) => !EXTRA_TAGS.includes(t)),
+  );
+  const [extraTags, setExtraTags] = useState(() =>
+    readTags(searchParams).filter((t) => EXTRA_TAGS.includes(t)),
+  );
+  const [filters, setFilters] = useState<PriceFilters>({
+    sort: searchParams.get("sort") ?? "",
+    minPrice: searchParams.get("minPrice") ?? "",
+    maxPrice: searchParams.get("maxPrice") ?? "",
+  });
+
+  // En /search los filtros se manejan en la barra lateral: aca no hay panel,
+  // y una busqueda nueva conserva lo que ya esta en la URL.
+  const isSearchPage = useLocation().pathname === "/search";
+  const searchFilters = isSearchPage
+    ? {
+        sort: searchParams.get("sort") ?? "",
+        minPrice: searchParams.get("minPrice") ?? "",
+        maxPrice: searchParams.get("maxPrice") ?? "",
+      }
+    : filters;
+  const searchTags = isSearchPage
+    ? readTags(searchParams)
+    : [...new Set([...activeTags, ...extraTags])];
+
+  // alcanza con texto, una etiqueta, un orden o un precio para poder buscar
+  const canSearch =
+    !text.includes("*") &&
+    (text.trim() !== "" ||
+      searchTags.length > 0 ||
+      Object.values(searchFilters).some(Boolean));
+
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const submitRef = useRef<() => void>(null);
+
+  const toggleTag = (tag: string) => {
+    setActiveTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    );
+  };
+
+  // Cierra el panel al tocar afuera o con Escape. No se usa onBlur porque
+  // tocar un select o una etiqueta del panel le saca el foco al input.
   useEffect(() => {
-    document.body.style.overflow = isMenuOpen && isDrawerMode ? "hidden" : "";
+    if (!taggingOpened) return;
 
-    return () => {
-      document.body.style.overflow = "";
+    const onPointerDown = (event: PointerEvent) => {
+      if (!wrapperRef.current?.contains(event.target as Node)) {
+        setTaggingOpened(false);
+      }
     };
-  }, [isMenuOpen, isDrawerMode]);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setTaggingOpened(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [taggingOpened]);
 
    useEffect(() => {
      const onScroll = () => {
@@ -94,40 +102,88 @@ export function SearchBar() {
   return (
     <>
       <div
+        ref={wrapperRef}
         className={`sb__search-wrapper
            ${isFloating ? "floating" : ""} 
         `}
       >
         <div className="sb__input-container">
-          <SearchInput />
-          <div
-            className="sb__toggle-tagging"
-            onClick={() => setTaggingOpened(!taggingOpened)}
-          >
-            <button>
-              <i className="fa-solid fa-caret-down" style={{ padding: 0 }}></i>
-            </button>
-          </div>
+          <SearchInput
+            text={text}
+            onTextChange={setText}
+            filters={searchFilters}
+            tags={searchTags}
+            inputRef={inputRef}
+            submitRef={submitRef}
+            onOpen={() => setTaggingOpened(true)}
+            onSearch={() => setTaggingOpened(false)}
+          />
+          {!isSearchPage && (
+            <div className="sb__toggle-tagging">
+              <button
+                type="button"
+                onClick={() => setTaggingOpened(!taggingOpened)}
+                aria-label="Mostrar filtros"
+                aria-expanded={taggingOpened}
+              >
+                <i className="fa-solid fa-caret-down" style={{ padding: 0 }}></i>
+              </button>
+            </div>
+          )}
         </div>
 
-        {taggingOpened && (
-          <div className="sb__tagging">
-            <div className="sb__tagging-1">
-              <h2>Busco |</h2>
-              {tagging1.map(({ type, icon }, index) => (
-                <TagItem key={index} type={type} icon={icon} tagging={1} />
-              ))}
+        {taggingOpened && !isSearchPage && (
+          <div className="sb__dropdown">
+            <div className="sb__tagging">
+              <div className="sb__tagging-1">
+                <h2>Busco |</h2>
+                {tagging1.map(({ type, icon }) => (
+                  <TagItem
+                    key={type}
+                    type={type}
+                    icon={icon}
+                    tagging={1}
+                    selected={activeTags.includes(type)}
+                    onToggle={() => toggleTag(type)}
+                  />
+                ))}
+              </div>
+              <br />
+              <div className="sb__tagging-2">
+                <h2>En |</h2>
+                {tagging2.map(({ type, icon }) => (
+                  <TagItem
+                    key={type}
+                    type={type}
+                    icon={icon}
+                    tagging={2}
+                    selected={activeTags.includes(type)}
+                    onToggle={() => toggleTag(type)}
+                  />
+                ))}
+              </div>
+              <div className="other-tags">
+                <TagInputs
+                  selectedTags={extraTags}
+                  onTagsChange={setExtraTags}
+                  filters={filters}
+                  onFiltersChange={setFilters}
+                  onSubmit={() => submitRef.current?.()}
+                />
+              </div>
             </div>
-            <br />
-            <div className="sb__tagging-2">
-              <h2>En |</h2>
-              {tagging2.map(({ type, icon }, index) => (
-                <TagItem key={index} type={type} icon={icon} tagging={2} />
-              ))}
-            </div>
-            <div className="other-tags">
-              <TagInputs />
-            </div>
+            {/* Pestaña al costado del panel. Va fuera de .sb__tagging
+                porque el scroll del panel la recortaria. */}
+            <button
+              type="button"
+              className="sb__search-tab"
+              disabled={!canSearch}
+              onClick={() => submitRef.current?.()}
+              aria-label="Buscar"
+              title={canSearch ? "Buscar" : "Escribí algo o elegí un filtro"}
+            >
+              <i className="fa-solid fa-magnifying-glass"></i>
+            </button>
           </div>
         )}
         {/* errorMessage && <p className="sb__error">{errorMessage}</p> */}

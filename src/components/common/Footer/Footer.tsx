@@ -25,7 +25,7 @@ export function Footer() {
 
             <p>
               humanly made by{" "}
-              <a href="https://aike.tech" target="_blank">
+              <a href="https://aike-is-a.dev.ar" target="_blank">
                 Aike
               </a>{" "}
             </p>

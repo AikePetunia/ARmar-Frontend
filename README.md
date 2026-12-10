@@ -41,7 +41,7 @@ El objetivo de ARmar es puramente comunitario. Si querés apoyar los costos de m
 Cuando estén costos de mantenimiento se harán transparentes para evitar quejas
 
 ---
-✨ **Creado con amor por [https://aike.tech/](Aike)**
+✨ **Creado con amor por [https://aike-is-a.dev.ar/](Aike)**
 
 
 Revisar el archivo `LICENSE` para más detalles.

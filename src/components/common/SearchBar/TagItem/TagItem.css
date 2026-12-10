@@ -64,12 +64,11 @@
   display: flex;
 }
 
-.sb__tag1-container.added {
-  opacity: 1;
-}
-
+.sb__tag1-container.added,
 .sb__tag2-container.added {
   opacity: 1;
+  border-color: var(--color-lime-400);
+  background-color: rgba(132, 204, 22, 0.25);
 }
 
 @media (max-width: 768px) {

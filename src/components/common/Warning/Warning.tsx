@@ -14,34 +14,14 @@ export function Warning() {
               Esta página simplemente está en un desarrollo *muy* maduro. El
               acceso en sí es limitado.
               <br />
-              El proyecto avanza lentamente pues:
-              <br />
-              1. Es un proyecto de aprendizaje y no se usa IA agenticas en
-              etapas iniciales.{" "}
-              {/*  Una cuestión de aprender fundamentos de las implementaciones que hago*/}
-              <br />
-              2. Se que es una herramienta. En este caso, se usó de consultor.{" "}
-              <br />
-              Se puede observar un .agents en .gitignore, solo tiene un prompt
-              de tech lead
-              <br />
-              3. En etapas futuras, cuando ya tenga algo realmente armado, se
-              usará como la ia.
-              <br />
+                         <br />
               <strong style={{ fontSize: "16px", color: "white" }}>
-                4. Los productos pueden estar desactualizados, pues no se
+                 Los productos pueden estar desactualizados, pues no se
                 actualizan los datos 24/7 de momento.
               </strong>
               <br />
-              Para entender más el por que no uso IA, invito a que lean este
-              articulo que escribí:
-              <br />
-              <a href="https://aike.tech/blog/project/joyofcoding">
-                {" "}
-                La diversión de programar
-              </a>
               <br /> Cualquier error, sugerencia o simplemente que tengas ganas
-              de hablarme, te dejo mi Discord: venus.s.s
+              de hablarme, te dejo mi Discord: aike.milanesa
             </p>
             <button onClick={() => setIsVisible(false)}>Entiendo</button>
           </div>

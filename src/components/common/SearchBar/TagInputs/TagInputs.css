@@ -45,6 +45,19 @@
     0 0 16px rgba(163, 230, 53, 0.25);
 }
 
+@media (max-width: 768px) {
+  .ti__container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .ti__price-options {
+    gap: 6px;
+  }
+}
+
 .ti__filter-title {
   font-size: 12px;
   margin-left: 4px !important;

@@ -1,12 +1,33 @@
-import { useState } from "react";
 import "./TagItem.css";
-export function TagItem({ type, icon, tagging }) {
-  const [addedTag, setAddedTag] = useState(false);
 
+type TagItemProps = {
+  type: string;
+  icon: string;
+  tagging: 1 | 2;
+  selected: boolean;
+  onToggle: () => void;
+};
+
+export function TagItem({
+  type,
+  icon,
+  tagging,
+  selected,
+  onToggle,
+}: TagItemProps) {
   return (
     <div
-      className={`sb__tag${tagging}-container${addedTag ? " added" : ""}`}
-      onClick={() => setAddedTag(!addedTag)}
+      className={`sb__tag${tagging}-container${selected ? " added" : ""}`}
+      role="button"
+      tabIndex={0}
+      aria-pressed={selected}
+      onClick={onToggle}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onToggle();
+        }
+      }}
     >
       <i className={icon} style={{ color: "white" }}></i>
       <span>{type}</span>

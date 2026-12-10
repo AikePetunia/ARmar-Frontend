@@ -1,8 +1,12 @@
 import "./Filters.css";
+import { TagFilters } from "./TagFilters";
+import { readTags } from "./tags";
 import { useSearchParams } from "react-router-dom";
-import { useState } from "react";
+import { useId, useState } from "react";
+import { SORT_OPTIONS, normalizeFilters, onlyDigits, type PriceFilters } from "./filterOptions";
 
-export function Filters() {
+export function Filters({ onApply }: { onApply?: () => void }) {
+  const id = useId();
   const [searchParams, setSearchParams] = useSearchParams();
   // const [isOpen, setIsOpen] = useState(false);
 
@@ -12,10 +16,28 @@ export function Filters() {
     maxPrice: searchParams.get("maxPrice") ?? "",
   });
 
+  const [draftTags, setDraftTags] = useState(() => readTags(searchParams));
+
   const hasFilters =
     !!searchParams.get("sort") ||
     !!searchParams.get("minPrice") ||
-    !!searchParams.get("maxPrice");
+    !!searchParams.get("maxPrice") ||
+    !!searchParams.get("tags") ||
+    draftTags.length > 0;
+
+  const toggleTag = (tag: string) => {
+    setDraftTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    );
+  };
+
+  const tagsChanged =
+    [...draftTags].sort().join() !== readTags(searchParams).sort().join();
+
+  // hay algo que aplicar solo si lo que esta en los campos difiere de la URL
+  const hasChanges = tagsChanged || Object.entries(draftFilters).some(
+    ([key, value]) => value !== (searchParams.get(key) ?? ""),
+  );
 
   const handleChange = (key: string, value: string) => {
     setDraftFilters((prev) => ({
@@ -24,10 +46,12 @@ export function Filters() {
     }));
   };
 
-  const applyFilters = () => {
-    const next = new URLSearchParams(searchParams);
+  const applyFilters = (filters: PriceFilters = draftFilters) => {
+    const normalized = normalizeFilters(filters);
+    setDraftFilters(normalized);
 
-    Object.entries(draftFilters).forEach(([key, value]) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(normalized).forEach(([key, value]) => {
       if (value) {
         next.set(key, value);
       } else {
@@ -35,10 +59,18 @@ export function Filters() {
       }
     });
 
+    if (draftTags.length) next.set("tags", draftTags.join(","));
+    else next.delete("tags");
+
     // Otros filtros = otro set de resultados, se vuelve a la primera pagina.
     next.delete("page");
     setSearchParams(next);
+    onApply?.();
     // setIsOpen(false);
+  };
+
+  const applyOnEnter = (event: React.KeyboardEvent) => {
+    if (event.key === "Enter") applyFilters();
   };
 
   const cleanFilters = () => {
@@ -46,9 +78,11 @@ export function Filters() {
     Object.keys(draftFilters).forEach((key) => {
       next.delete(key);
     });
+    next.delete("tags");
     next.delete("page");
     setSearchParams(next);
     setDraftFilters({ sort: "", minPrice: "", maxPrice: "" });
+    setDraftTags([]);
   };
 
   return (
@@ -66,61 +100,67 @@ export function Filters() {
         preico alto
         */}
         <div className="filter-group">
-          <label htmlFor="sort" className="filter-title">
+          <label htmlFor={`${id}-sort`} className="filter-title">
             Ordenar por
           </label>
           <select
-            aria-label="Ordenar por"
+            id={`${id}-sort`}
             value={draftFilters.sort}
             onChange={(e) => handleChange("sort", e.target.value)}
             className="generic-select"
           >
-            <option value="">Relevancia</option>
-            <option value="last_price:asc">Menor precio</option>
-            <option value="last_price:desc">Mayor precio</option>
-            <option value="trust_factor:asc"> Confianza de página</option>
+            {SORT_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </div>
 
         <div className="filter-group">
-          <label htmlFor="sort" className="filter-title">
+          <label htmlFor={`${id}-min`} className="filter-title">
             Precio
           </label>
           <div className="price-inputs">
             <input
-              type="number"
-              placeholder="Mínimo"
-              value={draftFilters.minPrice}
+              id={`${id}-min`}
+              type="text"
               inputMode="numeric"
-              onKeyDown={(event) => {
-                if (!/[0-9]/.test(event.key)) {
-                  event.preventDefault();
-                }
-              }}
-              onChange={(e) => {
-                handleChange("minPrice", e.target.value);
-              }}
+              placeholder="Mínimo"
+              aria-label="Precio mínimo"
+              value={draftFilters.minPrice}
+              onChange={(e) =>
+                handleChange("minPrice", onlyDigits(e.target.value))
+              }
+              onKeyDown={applyOnEnter}
               className="generic-input"
             />
             <span className="price-separator">-</span>
             <input
-              type="number"
-              placeholder="Máximo"
-              value={draftFilters.maxPrice}
-              onKeyDown={(event) => {
-                if (!/[0-9]/.test(event.key)) {
-                  event.preventDefault();
-                }
-              }}
+              type="text"
               inputMode="numeric"
-              onChange={(e) => handleChange("maxPrice", e.target.value)}
+              placeholder="Máximo"
+              aria-label="Precio máximo"
+              value={draftFilters.maxPrice}
+              onChange={(e) =>
+                handleChange("maxPrice", onlyDigits(e.target.value))
+              }
+              onKeyDown={applyOnEnter}
               className="generic-input"
             />
           </div>
         </div>
-        <button onClick={applyFilters}>Aplicar</button>
+        <TagFilters selected={draftTags} onToggle={toggleTag} />
+        <button
+          className="filter_apply-btn"
+          onClick={() => applyFilters()}
+          disabled={!hasChanges}
+        >
+          Aplicar
+        </button>
         <button
           onClick={cleanFilters}
+          disabled={!hasFilters}
           className={`filter_clean-btn  ${hasFilters ? "active" : "inactive"}`}
         >
           <i className="fa-solid fa-trash"></i>
