@@ -57,3 +57,17 @@ export const EXTRA_TAGS = ["Apple", "Compran usados", "Mayorista", "Simuladores"
 // Las etiquetas viajan en la URL como ?tags=Hardware,Hogar
 export const readTags = (params: URLSearchParams) =>
   params.get("tags")?.split(",").filter(Boolean) ?? [];
+
+// Las etiquetas de "Busco" equivalen a un store_role del backend
+const STORE_ROLE_BY_TAG: Record<string, string> = {
+  Componentes: "componentes",
+  Periférico: "perifericos",
+  Setup: "setup",
+  Friki: "friki",
+  Accesorios: "accesorios",
+  Consolas: "consolas",
+  Oficina: "oficina",
+};
+
+export const toStoreRoles = (tags: string[]) =>
+  tags.map((tag) => STORE_ROLE_BY_TAG[tag]).filter(Boolean);

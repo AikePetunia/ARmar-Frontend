@@ -3,6 +3,7 @@ import { Footer } from "@components/common/Footer/Footer";
 import { ProductModal } from "@components/common/ProductModal/ProductModal";
 import { Filters } from "@components/Filters/Filters";
 import { ActiveFilters } from "@components/Filters/ActiveFilters";
+import { readTags, toStoreRoles } from "@components/Filters/tags";
 import { getProducts } from "@/hooks/getProducts";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -39,6 +40,7 @@ export function Search() {
   const sortBy = searchParams.get("sort");
   const minPrice = searchParams.get("minPrice");
   const maxPrice = searchParams.get("maxPrice");
+  const roles = toStoreRoles(readTags(searchParams)).join(",");
 
   const [products, setProducts] = useState<Products[]>([]);
   const [loading, setLoading] = useState(true);
@@ -95,6 +97,7 @@ export function Search() {
       return;
     } 
     const filters: string[] = [];
+    if (roles) filters.push(`role=${roles}`);
     if (sortBy) filters.push(`sort=${encodeURIComponent(sortBy)}`);
     if (minPrice) filters.push(`minPrice=${encodeURIComponent(minPrice)}`);
     if (maxPrice) filters.push(`maxPrice=${encodeURIComponent(maxPrice)}`);
@@ -121,7 +124,7 @@ export function Search() {
     return () => {
       cancelled = true;
     };
-  }, [searchedProduct, sortBy, minPrice, maxPrice, page]);
+  }, [searchedProduct, roles, sortBy, minPrice, maxPrice, page]);
 
   // Si la URL trae una pagina fuera de rango (?page=555 con 3 paginas), se
   // corrige a la ultima disponible en vez de mostrar una lista vacia.
@@ -141,6 +144,7 @@ export function Search() {
   // Sin resultados y sin filtros no se muestra el panel. Si los filtros son los
   // que dejaron la lista vacia, el panel queda para poder limpiarlos.
   const hasFilters = !!(
+    searchParams.get("tags") ||
     sortBy ||
     minPrice ||
     maxPrice ||

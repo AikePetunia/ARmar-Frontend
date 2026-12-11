@@ -14,12 +14,6 @@ export function Warning() {
               Esta página simplemente está en un desarrollo *muy* maduro. El
               acceso en sí es limitado.
               <br />
-                         <br />
-              <strong style={{ fontSize: "16px", color: "white" }}>
-                 Los productos pueden estar desactualizados, pues no se
-                actualizan los datos 24/7 de momento.
-              </strong>
-              <br />
               <br /> Cualquier error, sugerencia o simplemente que tengas ganas
               de hablarme, te dejo mi Discord: aike.milanesa
             </p>

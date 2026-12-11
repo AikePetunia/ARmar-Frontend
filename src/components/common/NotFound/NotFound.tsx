@@ -32,6 +32,13 @@ const RECOMMENDED_SITES: RecommendedSite[] = [
       `https://www.aliexpress.com/wholesale?SearchText=${encodeURIComponent(query)}`,
   },
   {
+    name: "Facebook Marketplace",
+    icon: "fa-brands fa-facebook",
+    accent: "#1877f2",
+    buildUrl: (query) =>
+      `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}`,
+  },
+  {
     name: "Google Shopping",
     icon: "fa-brands fa-google",
     accent: "#fefffc",
@@ -84,8 +91,8 @@ export function NotFound({
             >
               <img src={impuestito} alt="impuestito" width={25} />
               <span>
-                ¿Querés comprar afuera? mirá sus guías de importación o calculá
-                los impuestos de importación con <strong>Impuestito</strong>
+                ¿No te queda otra que comprar afuera?  <strong>Impuestito</strong> tiene guías de importación o calculá
+                los impuestos de importación 
               </span>
               <i className="fa-solid fa-arrow-up-right-from-square"></i>
             </a>
