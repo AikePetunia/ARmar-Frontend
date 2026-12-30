@@ -20,7 +20,7 @@ export function Footer() {
             </p>
           </div>
           <div className="project-div-right">
-            <p>V0.0.1 </p>
+            <p>V0.0.2 </p>
             <br />
 
             <p>
@@ -32,10 +32,10 @@ export function Footer() {
           </div>
         </div>
         <div className="warnings">
-        <a href="https://github.com/AikePetunia/AAS-Frontend#contribuciones-y-apoyo">
-          Apoya el proyecto desde aca 🧉
-        </a>
-      </div>
+          <a href="https://github.com/AikePetunia/AAS-Frontend#contribuciones-y-apoyo">
+            Apoya el proyecto desde aca 🧉
+          </a>
+        </div>
       </footer>
       <br />
       <br />
