@@ -5,7 +5,7 @@ export function Warning() {
   const [isVisible, setIsVisible] = useState(true);
   return (
     <>
-      {isVisible && (
+       {isVisible && 
         <div className="warning-container">
           <div className="doted-container warning">
             <img width="110" src={eye} alt="ojito" />
@@ -17,10 +17,10 @@ export function Warning() {
               <br /> Cualquier error, sugerencia o simplemente que tengas ganas
               de hablarme, te dejo mi Discord: aike.milanesa
             </p>
-            <button onClick={() => setIsVisible(false)}>Entiendo</button>
+             <button onClick={() => setIsVisible(false)}>Entiendo</button>
           </div>
         </div>
-      )}
+      }
     </>
   );
 }
