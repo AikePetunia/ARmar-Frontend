@@ -7,6 +7,7 @@ import { Loading } from "@components/common/Loading/Loading.tsx";
 import type { Store } from "@types/stores";
 import APIError from "@/components/common/APIError/APIError";
 import { useStores } from "@/hooks/useStores";
+
 export default function Stores() {
   const { data, isLoading, error } = useStores();
 

@@ -1,12 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { getStores } from "./getStores";
+import { getStores, getStoresDetail } from "./getStores";
 
 export const useStores = () => {
   return useQuery({
     queryKey: ["stores"],
     queryFn: getStores,
-    // ttl
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 60 * 24,
+  });
+};
+
+export const useStoreDetail = (store_id: string) => {
+  return useQuery({
+    queryKey: ["store", store_id],
+    queryFn: () => getStoresDetail(store_id),
+    enabled: Boolean(store_id),
   });
 };

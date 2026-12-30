@@ -1,30 +1,19 @@
-import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "@/components/common/Navbar/Navbar";
 import Footer from "@/components/common/Footer/Footer";
 import { ProductModal } from "../../components/common/ProductModal/ProductModal";
-import { getStoresDetail } from "@/hooks/getStores";
 import { Loading } from "@components/common/Loading/Loading.tsx";
 import "./StoreDetailPage.css";
 import type { Products } from "@/types/products";
 import ScrollToTop from "@/hooks/ScrollToTop";
 import { NotFound404 } from "@pages/NotFound404/NotFound404";
-type Store = {
-  store_id: string;
-  store_name: string;
-  store_url: string;
-  store_image_url: string;
-  trust_factor: number;
-  store_role: string[];
-  tags: string[];
-  products: Products[];
-};
+import { useStoreDetail } from "@/hooks/useStores";
 
-  const getTrustBadgeClass = (trust: number) => {
-    if (trust > 85) return "green-trust-badge";
-    if (trust > 50) return "yellow-trust-badge";
-    return "red-trust-badge";
-  };
+const getTrustBadgeClass = (trust: number) => {
+  if (trust > 85) return "green-trust-badge";
+  if (trust > 50) return "yellow-trust-badge";
+  return "red-trust-badge";
+};
 
 export function StoreDetailPage() {
   ScrollToTop();
@@ -33,30 +22,9 @@ export function StoreDetailPage() {
   const navigate = useNavigate();
   const { store_id } = useParams();
 
-  const [store, setStore] = useState<Store | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: store, isLoading, error } = useStoreDetail(store_id ?? "");
 
-  useEffect(() => {
-    async function loadData() {
-      try {
-        setLoading(true);
-        const data = await getStoresDetail(store_id as string);
-        setStore(data);
-      } catch (err) {
-        console.log("err", err);
-        setError(
-          err instanceof Error ? err.message : "Error al cargar la tienda",
-        );
-      } finally {
-         setLoading(false);
-      }
-    }
-    loadData();
-  }, [store_id]);
-
-  // crear componente de carga.
-  if (loading) return <Loading message="detalle de tienda" type="" />;
+  if (isLoading) return <Loading message="detalle de tienda" type="" />;
   if (error || !store) {
     return <NotFound404 />;
   }
@@ -131,7 +99,7 @@ export function StoreDetailPage() {
       </div>
       <div className="pm__grid-stored">
         {products.length != 0 ? (
-          products.map((product) => (
+          products.map((product: Products) => (
             <ProductModal
               key={product.listing_id}
               listing_id={product.listing_id}
