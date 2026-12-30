@@ -13,10 +13,20 @@ interface Product {
   store_image_url: string;
 }
 
+// muchas tiendas usan links relativos ("/producto-123"): se completan con la url de la tienda
+function getProductLink(product_url: string, store_url: string) {
+  try {
+    return new URL(product_url, store_url).href;
+  } catch {
+    return product_url;
+  }
+}
+
 export function ProductModal({
   listing_id,
   store_id,
   trust_factor,
+  store_url,
   product_url,
   image_url,
   title_raw,
@@ -27,7 +37,7 @@ export function ProductModal({
     <>
       <article key={listing_id} className="pm__card">
         <a
-          href={product_url}
+          href={getProductLink(product_url, store_url)}
           target="_blank"
           rel="noopener noreferrer"
           className="pm__product-link"

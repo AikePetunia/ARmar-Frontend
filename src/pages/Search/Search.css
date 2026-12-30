@@ -14,10 +14,9 @@
     min-width: 0;
 }
 
-.sr__empty {
-    flex: 1;
-    display: flex;
-    justify-content: center;
+.sr__results.updating,
+.sr__container.updating {
+    opacity: 0.5;
 }
 
 @media (max-width: 768px) {
@@ -131,13 +130,11 @@
 
 /* .doted-container trae margen en mobile: con width 100% se salia de la pantalla */
 @media (max-width: 768px) {
-    .sr__empty > .notfound-container,
     .sr__container.error > .notfound-container {
         flex: 1;
         min-width: 0;
     }
 
-    .sr__empty .doted-container.notfound,
     .sr__container.error .doted-container.notfound {
         width: auto;
         margin: 24px 16px;

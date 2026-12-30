@@ -10,12 +10,14 @@ export type SearchResponse = {
   estimatedTotalHits: number;
 };
 
+// los valores salen de la URL, por eso el precio es texto
 export type SearchParams = {
   q?: string;
   tags?: string[]; // ["tipo:ram", "gen:ddr5"]
-  sort?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  storeId?: string;
+  roles?: string; // "componentes,consolas"
+  sort?: string | null;
+  minPrice?: string | null;
+  maxPrice?: string | null;
+  province?: string | null;
   offset?: number;
 };

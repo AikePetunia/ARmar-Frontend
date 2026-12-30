@@ -144,10 +144,30 @@
   }
 }
 
-/* en mobile el panel es mas angosto para que la pestaña entre al costado */
+/* en mobile la pestaña cuelga abajo del panel, que deja lugar para que no quede cortada */
 @media (max-width: 768px) {
-  .sb__dropdown {
-    width: calc(100% - 45px);
+  .sb__tagging {
+    max-height: calc(100vh - 140px);
+    max-height: calc(100dvh - 140px);
+  }
+
+  .sb__search-tab,
+  .sb__search-tab:disabled {
+    top: 100%;
+    left: 50%;
+    translate: -50% 0;
+    width: 88px;
+    height: 46px;
+    padding: 0 0 12px;
+  }
+
+  .sb__search-tab:disabled {
+    width: 72px;
+    height: 38px;
+  }
+
+  .sb__search-tab::before {
+    clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
   }
 }
 

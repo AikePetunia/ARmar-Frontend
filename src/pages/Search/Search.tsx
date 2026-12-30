@@ -2,9 +2,11 @@ import { Navbar } from "@components/common/Navbar/Navbar";
 import { Footer } from "@components/common/Footer/Footer";
 import { ProductModal } from "@components/common/ProductModal/ProductModal";
 import { Filters } from "@components/Filters/Filters";
-import { ActiveFilters } from "@components/Filters/ActiveFilters";
+import { ActiveFilters, RemoveFilters } from "@components/Filters/ActiveFilters";
 import { readTags, toStoreRoles } from "@components/Filters/tags";
-import { getProducts } from "@/hooks/getProducts";
+import { readProductTags } from "@components/Filters/productTags";
+import { searchProducts } from "@/hooks/searchProducts";
+import type { Facets } from "@/types/facets";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { NotFound } from "@components/common//NotFound/NotFound";
@@ -41,9 +43,14 @@ export function Search() {
   const minPrice = searchParams.get("minPrice");
   const maxPrice = searchParams.get("maxPrice");
   const roles = toStoreRoles(readTags(searchParams)).join(",");
+  const province = searchParams.get("province");
+  const productTags = readProductTags(searchParams).join(",");
 
   const [products, setProducts] = useState<Products[]>([]);
+  const [facets, setFacets] = useState<Facets | null>(null);
   const [loading, setLoading] = useState(true);
+  // texto de la ultima busqueda que termino de cargar
+  const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showMobileFilter, setShowMobileFilter] = useState(false);
   const [totalHits, setTotalHits] = useState(0);
@@ -89,6 +96,7 @@ export function Search() {
     const hasFilters =
       searchParams.get("tags") ||
       searchParams.get("province") ||
+      productTags ||
       sortBy ||
       minPrice ||
       maxPrice;
@@ -96,35 +104,43 @@ export function Search() {
       navigate("/");
       return;
     } 
-    const filters: string[] = [];
-    if (roles) filters.push(`role=${roles}`);
-    if (sortBy) filters.push(`sort=${encodeURIComponent(sortBy)}`);
-    if (minPrice) filters.push(`minPrice=${encodeURIComponent(minPrice)}`);
-    if (maxPrice) filters.push(`maxPrice=${encodeURIComponent(maxPrice)}`);
 
-    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
 
     const loadData = async () => {
       try {
         setLoading(true);
         setError(null);
-        const data = await getProducts(query, filters, (page - 1) * LIMIT);
-        if (cancelled) return;
+        const data = await searchProducts(
+          {
+            q: query,
+            tags: productTags.split(",").filter(Boolean),
+            roles,
+            sort: sortBy,
+            minPrice,
+            maxPrice,
+            province,
+            offset: (page - 1) * LIMIT,
+          },
+          signal,
+        );
+        if (signal.aborted) return;
 
         setProducts(data.hits);
+        setFacets(data.facets);
+        setLoadedQuery(query);
         setTotalHits(data.estimatedTotalHits ?? 0);
       } catch (err) {
-        if (!cancelled) setError((err as Error).message);
+        if (!signal.aborted) setError((err as Error).message);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
     };
 
     loadData();
-    return () => {
-      cancelled = true;
-    };
-  }, [searchedProduct, roles, sortBy, minPrice, maxPrice, page]);
+    return () => controller.abort();
+  }, [searchedProduct, roles, sortBy, minPrice, maxPrice, province, productTags, page]);
 
   // Si la URL trae una pagina fuera de rango (?page=555 con 3 paginas), se
   // corrige a la ultima disponible en vez de mostrar una lista vacia.
@@ -136,31 +152,39 @@ export function Search() {
     setSearchParams(next, { replace: true });
   }, [page, totalPages, totalHits]);
 
-  if (loading) return <Loading message="productos..." type="" />;
+  // Al cambiar solo los filtros se deja la pantalla puesta, asi el panel no
+  // pierde el scroll ni el foco en cada click.
+  if (loading && loadedQuery !== (searchedProduct ?? "")) {
+    return <Loading message="productos..." type="" />;
+  }
   if (error) return <NotFound404 />;
 
   const pageList = buildPageList(page, totalPages);
 
-  // Sin resultados y sin filtros no se muestra el panel. Si los filtros son los
-  // que dejaron la lista vacia, el panel queda para poder limpiarlos.
-  const hasFilters = !!(
-    searchParams.get("tags") ||
-    sortBy ||
-    minPrice ||
-    maxPrice ||
-    searchParams.get("province")
-  );
   const isPhone = window.innerWidth <= 768;
+
+  // El panel se reinicia si cambia algo que edita como borrador. Los filtros de
+  // producto y la pagina los lee directo de la URL.
+  const draftParams = new URLSearchParams(searchParams);
+  draftParams.delete("filtros");
+  draftParams.delete("page");
+  const filtersKey = draftParams.toString();
 
   return (
     <>
       <Navbar />
-      {products.length === 0 && !hasFilters ? (
-        <div className="sr__container error">
+      {/* sin resultados no hay panel: los filtros se quitan desde el aviso */}
+      {totalHits === 0 ? (
+        <div
+          className={`sr__container error${loading ? " updating" : ""}`}
+          aria-busy={loading}
+        >
           <NotFound
             message="No se encontraron productos ):"
             query={searchedProduct ?? ""}
-          />
+          >
+            <RemoveFilters />
+          </NotFound>
         </div>
       ) : (
         <>
@@ -176,7 +200,8 @@ export function Search() {
               <div className="sr__filter-mobile-container">
                 {showMobileFilter ? (
                   <Filters
-                    key={searchParams.toString()}
+                    key={filtersKey}
+                    facets={facets}
                     onApply={() => setShowMobileFilter(false)} />
                 ) : (
                   ""
@@ -187,35 +212,29 @@ export function Search() {
             ""
           )}
           <div className="sr__container">
-            {isPhone ? "" : <Filters key={searchParams.toString()} />}
+            {isPhone ? "" : <Filters key={filtersKey} facets={facets} />}
 
-            <div className="sr__results">
+            <div
+              className={`sr__results${loading ? " updating" : ""}`}
+              aria-busy={loading}
+            >
               <ActiveFilters total={totalHits} />
-              {products.length != 0 ? (
-                <div className="pm__grid">
-                  {products.map((product) => (
-                    <ProductModal
-                      key={product.listing_id}
-                      listing_id={product.listing_id}
-                      store_id={product.store_id}
-                      store_url={product.store_url}
-                      trust_factor={product.trust_factor}
-                      product_url={product.product_url}
-                      image_url={product.image_url}
-                      title_raw={product.title_raw}
-                      last_price={product.last_price}
-                      store_image_url={product.store_image_url}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="sr__empty">
-                  <NotFound
-                    message="No se encontraron productos ):"
-                    query={searchedProduct ?? ""}
+              <div className="pm__grid">
+                {products.map((product) => (
+                  <ProductModal
+                    key={product.listing_id}
+                    listing_id={product.listing_id}
+                    store_id={product.store_id}
+                    store_url={product.store_url}
+                    trust_factor={product.trust_factor}
+                    product_url={product.product_url}
+                    image_url={product.image_url}
+                    title_raw={product.title_raw}
+                    last_price={product.last_price}
+                    store_image_url={product.store_image_url}
                   />
-                </div>
-              )}
+                ))}
+              </div>
             </div>
           </div>
           {totalPages > 1 && (

@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import type { PriceFilters } from "@components/Filters/filterOptions";
-import {
-  EXTRA_TAGS,
-  readTags,
-  tagging1,
-  tagging2,
-} from "@components/Filters/tags";
+import { readTags, tagging1, tagging2 } from "@components/Filters/tags";
 import { TagItem } from "./TagItem/TagItem";
 import TagInputs from "./TagInputs/TagInputs";
 import { SearchInput } from "./SearchInput/SearchInput";
@@ -21,13 +16,7 @@ export function SearchBar() {
   const [text, setText] = useState(searchParams.get("q") ?? "");
 
   // El estado vive aca para que no se pierda al cerrar el panel.
-  // Las etiquetas van a la URL, pero el backend todavia no filtra por ellas.
-  const [activeTags, setActiveTags] = useState(() =>
-    readTags(searchParams).filter((t) => !EXTRA_TAGS.includes(t)),
-  );
-  const [extraTags, setExtraTags] = useState(() =>
-    readTags(searchParams).filter((t) => EXTRA_TAGS.includes(t)),
-  );
+  const [activeTags, setActiveTags] = useState(() => readTags(searchParams));
   const [filters, setFilters] = useState<PriceFilters>({
     sort: searchParams.get("sort") ?? "",
     minPrice: searchParams.get("minPrice") ?? "",
@@ -46,9 +35,7 @@ export function SearchBar() {
         province: searchParams.get("province") ?? "",
       }
     : filters;
-  const searchTags = isSearchPage
-    ? readTags(searchParams)
-    : [...new Set([...activeTags, ...extraTags])];
+  const searchTags = isSearchPage ? readTags(searchParams) : activeTags;
 
   // alcanza con texto, una etiqueta, un orden, un precio o una provincia para poder buscar
   const canSearch =
@@ -138,7 +125,7 @@ export function SearchBar() {
           <div className="sb__dropdown">
             <div className="sb__tagging">
               <div className="sb__tagging-1">
-                <h2>Busco |</h2>
+                <h2>Busco tiendas que vendan |</h2>
                 {tagging1.map(({ type, icon }) => (
                   <TagItem
                     key={type}
@@ -166,15 +153,13 @@ export function SearchBar() {
               </div>
               <div className="other-tags">
                 <TagInputs
-                  selectedTags={extraTags}
-                  onTagsChange={setExtraTags}
                   filters={filters}
                   onFiltersChange={setFilters}
                   onSubmit={() => submitRef.current?.()}
                 />
               </div>
             </div>
-            {/* Pestaña al costado del panel. Va fuera de .sb__tagging
+            {/* Pestaña al costado del panel (abajo en mobile). Va fuera de .sb__tagging
                 porque el scroll del panel la recortaria. */}
             <button
               type="button"

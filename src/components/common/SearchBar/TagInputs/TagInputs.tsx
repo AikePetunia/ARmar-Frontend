@@ -5,36 +5,20 @@ import {
   onlyDigits,
   type PriceFilters,
 } from "@components/Filters/filterOptions";
-import { EXTRA_TAGS } from "@components/Filters/tags";
 import "./TagInputs.css";
 
 type TagInputsProps = {
-  selectedTags: string[];
-  onTagsChange: (tags: string[]) => void;
   filters: PriceFilters;
   onFiltersChange: (filters: PriceFilters) => void;
   onSubmit: () => void;
 };
 
 export function TagInputs({
-  selectedTags,
-  onTagsChange,
   filters,
   onFiltersChange,
   onSubmit,
 }: TagInputsProps) {
   const id = useId();
-
-  const handleSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const tag = e.target.value;
-    if (tag && !selectedTags.includes(tag)) {
-      onTagsChange([...selectedTags, tag]);
-    }
-  };
-
-  const handleRemove = (tagToRemove: string) => {
-    onTagsChange(selectedTags.filter((t) => t !== tagToRemove));
-  };
 
   const handleFilter = (key: keyof PriceFilters, value: string) => {
     onFiltersChange({ ...filters, [key]: value });
@@ -54,40 +38,6 @@ export function TagInputs({
         }}
       />
       <div className="ti__container">
-        <div className="ti__more-tags">
-          <label htmlFor={`${id}-tags`} className="ti__filter-title">
-            Más etiquetas
-          </label>
-          <select
-            id={`${id}-tags`}
-            value=""
-            onChange={handleSelect}
-            className="generic-select"
-          >
-            <option value="">Elegí una…</option>
-            {EXTRA_TAGS.map((tag) => (
-              <option key={tag} value={tag}>
-                {tag}
-              </option>
-            ))}
-          </select>
-          {selectedTags.map((tag) => (
-            <div
-              key={tag}
-              className="ti__added-tag"
-              role="button"
-              tabIndex={0}
-              aria-label={`Quitar ${tag}`}
-              onClick={() => handleRemove(tag)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleRemove(tag);
-              }}
-            >
-              <span className="tag-chip">{tag}</span>
-              <i className="fa-solid fa-x" style={{ color: "white" }}></i>
-            </div>
-          ))}
-        </div>
         <div className="ti__price-options">
           <div className="ti__price-sort">
             <label htmlFor={`${id}-sort`} className="ti__filter-title">

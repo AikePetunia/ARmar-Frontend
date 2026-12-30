@@ -50,20 +50,23 @@ const RECOMMENDED_SITES: RecommendedSite[] = [
 export function NotFound({
   message = "",
   query = "",
+  children,
 }: {
   message?: string;
   query?: string;
+  children?: React.ReactNode;
 }) {
   return (
     <div className="notfound-container">
       <div className="doted-container notfound">
         <img width="110" src={eye} alt="ojito" />
         <h4>{message}</h4>
+        {children}
 
         {query ? (
           <div className="notfound__recommendations">
             <p className="notfound__recommendations-title">
-              Probá buscarlo en:
+              O si no probá buscarlo en:
             </p>
             <div className="notfound__sites">
               {RECOMMENDED_SITES.map((site) => (
@@ -91,8 +94,9 @@ export function NotFound({
             >
               <img src={impuestito} alt="impuestito" width={25} />
               <span>
-                ¿No te queda otra que comprar afuera?  <strong>Impuestito</strong> tiene guías de importación o calculá
-                los impuestos de importación 
+                ¿No te queda otra que comprar afuera?{" "}
+                <strong>Impuestito</strong> tiene guías de importación o calculá
+                los impuestos de importación
               </span>
               <i className="fa-solid fa-arrow-up-right-from-square"></i>
             </a>

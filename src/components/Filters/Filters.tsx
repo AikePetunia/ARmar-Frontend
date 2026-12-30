@@ -1,11 +1,23 @@
 import "./Filters.css";
+import type { Facets } from "@/types/facets";
+import { FacetFilters } from "./FacetFilters";
 import { TagFilters } from "./TagFilters";
+import {
+  readProductTags,
+  toggleProductTag,
+  writeProductTags,
+} from "./productTags";
 import { readTags } from "./tags";
 import { useSearchParams } from "react-router-dom";
 import { useId, useState } from "react";
-import { PROVINCES, SORT_OPTIONS, normalizeFilters, onlyDigits, type PriceFilters } from "./filterOptions";
+import { PROVINCES, SORT_OPTIONS, normalizeFilters, onlyDigits } from "./filterOptions";
 
-export function Filters({ onApply }: { onApply?: () => void }) {
+type FiltersProps = {
+  facets: Facets | null;
+  onApply?: () => void;
+};
+
+export function Filters({ facets, onApply }: FiltersProps) {
   const id = useId();
   const [searchParams, setSearchParams] = useSearchParams();
   // const [isOpen, setIsOpen] = useState(false);
@@ -18,6 +30,7 @@ export function Filters({ onApply }: { onApply?: () => void }) {
   });
 
   const [draftTags, setDraftTags] = useState(() => readTags(searchParams));
+  const productTags = readProductTags(searchParams);
 
   const hasFilters =
     !!searchParams.get("sort") ||
@@ -25,6 +38,7 @@ export function Filters({ onApply }: { onApply?: () => void }) {
     !!searchParams.get("maxPrice") ||
     !!searchParams.get("province") ||
     !!searchParams.get("tags") ||
+    productTags.length > 0 ||
     draftTags.length > 0;
 
   const toggleTag = (tag: string) => {
@@ -48,8 +62,8 @@ export function Filters({ onApply }: { onApply?: () => void }) {
     }));
   };
 
-  const applyFilters = (filters: PriceFilters = draftFilters) => {
-    const normalized = normalizeFilters(filters);
+  const updateUrl = (nextProductTags: string[]) => {
+    const normalized = normalizeFilters(draftFilters);
     setDraftFilters(normalized);
 
     const next = new URLSearchParams(searchParams);
@@ -63,13 +77,23 @@ export function Filters({ onApply }: { onApply?: () => void }) {
 
     if (draftTags.length) next.set("tags", draftTags.join(","));
     else next.delete("tags");
+    writeProductTags(next, nextProductTags);
 
     // Otros filtros = otro set de resultados, se vuelve a la primera pagina.
     next.delete("page");
     setSearchParams(next);
+  };
+
+  const applyFilters = () => {
+    updateUrl(productTags);
     onApply?.();
     // setIsOpen(false);
   };
+
+  // Se aplica al instante (junto con lo que haya sin aplicar), porque elegir un
+  // tipo cambia que filtros hay para mostrar.
+  const toggleFacet = (tag: string) =>
+    updateUrl(toggleProductTag(productTags, tag));
 
   const applyOnEnter = (event: React.KeyboardEvent) => {
     if (event.key === "Enter") applyFilters();
@@ -81,6 +105,7 @@ export function Filters({ onApply }: { onApply?: () => void }) {
       next.delete(key);
     });
     next.delete("tags");
+    next.delete("filtros");
     next.delete("page");
     setSearchParams(next);
     setDraftFilters({ sort: "", minPrice: "", maxPrice: "", province: "" });
@@ -170,6 +195,11 @@ export function Filters({ onApply }: { onApply?: () => void }) {
             ))}
           </select>
         </div>
+        <FacetFilters
+          facets={facets}
+          selected={productTags}
+          onToggle={toggleFacet}
+        />
         <TagFilters selected={draftTags} onToggle={toggleTag} />
         <button
           className="filter_apply-btn"

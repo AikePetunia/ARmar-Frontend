@@ -12,7 +12,7 @@ export const tagging1 = [
     icon: "fa-solid fa-desktop fa-sm",
   },
   {
-    type: "Friki",
+    type: "Geek",
     icon: "fa-solid fa-dice-d20 fa-sm",
   },
   {
@@ -27,16 +27,16 @@ export const tagging1 = [
     type: "Oficina",
     icon: "fa-solid fa-briefcase fa-sm",
   },
+  {
+    type: "Hogar",
+    icon: "fa-solid fa-house fa-sm",
+  },
 ];
 
 export const tagging2 = [
   {
     type: "Usados/outlet",
     icon: "fa-solid fa-box-open fa-sm",
-  },
-  {
-    type: "Hogar",
-    icon: "fa-solid fa-house fa-sm",
   },
   {
     type: "Combos",
@@ -46,28 +46,47 @@ export const tagging2 = [
     type: "Simuladores",
     icon: "fa-solid fa-vr-cardboard fa-sm",
   },
-  {
-    type: "Gameroom",
-    icon: "fa-solid fa-couch fa-sm",
-  },
 ];
-
-export const EXTRA_TAGS = ["Apple", "Compran usados", "Mayorista", "Simuladores"]; // this is temp
 
 // Las etiquetas viajan en la URL como ?tags=Hardware,Hogar
 export const readTags = (params: URLSearchParams) =>
-  params.get("tags")?.split(",").filter(Boolean) ?? [];
+  params.get("tags")?.split(",").filter((tag) => tag in STORE_ROLE_BY_TAG) ?? [];
 
-// Las etiquetas de "Busco" equivalen a un store_role del backend
-const STORE_ROLE_BY_TAG: Record<string, string> = {
+// valores de role que acepta el backend (STORE_ROLES en safeQuery.ts)
+type StoreRole =
+  | "componentes"
+  | "perifericos"
+  | "setup"
+  | "geek"
+  | "accesorios"
+  | "consolas"
+  | "oficina"
+  | "hogar";
+
+// Las etiquetas de "Busco tiendas que vendan" equivalen a un store_role del backend
+const STORE_ROLE_BY_TAG: Record<string, StoreRole> = {
   Componentes: "componentes",
   Periférico: "perifericos",
   Setup: "setup",
-  Friki: "friki",
+  Geek: "geek",
   Accesorios: "accesorios",
   Consolas: "consolas",
   Oficina: "oficina",
+  Hogar: "hogar",
 };
 
 export const toStoreRoles = (tags: string[]) =>
   tags.map((tag) => STORE_ROLE_BY_TAG[tag]).filter(Boolean);
+
+// Estas etiquetas hablan del producto y no de la tienda: al buscar se convierten
+// en tags de producto (ver productTags.ts)
+const PRODUCT_TAGS_BY_TAG: Record<string, string[]> = {
+  "Usados/outlet": ["estado:usado", "estado:outlet"],
+  Combos: ["tipo:combo"],
+  Simuladores: ["tipo:simulador"],
+};
+
+export const isProductTag = (tag: string) => tag in PRODUCT_TAGS_BY_TAG;
+
+export const toProductTags = (tags: string[]) =>
+  tags.flatMap((tag) => PRODUCT_TAGS_BY_TAG[tag] ?? []);

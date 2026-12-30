@@ -10,14 +10,13 @@ ARmar es un proyecto open-source diseñado para trackear, comparar y encontrar l
 
 El proyecto tiene mucho futuro y features pensadas como:
 
-- [ ] Refinar motor de busqueda, (más filtros, diferenciación entre tipos de vendedores, productos outlet, etc.)
-- [ ] Comparar productos seleccionados
-- [ ] Detalle de producto, con precio historico, comparacion de tiendas, etc.
-- [ ] Registro de usuario
+- [ ] Refinar motor de busqueda, (más filtros, diferenciación entre tipos de vendedores, productos outlet, tmb cache/cdn, etc.)
+- [ ] Comparar productos seleccionados, con detalle de producto, con precio historico, comparacion de tiendas, etc.
+- [ ] Registro de usuario, que en consecuencia traeria
 - [ ] Poner en favoritos productos
 - [ ] Reputación real de tiendas manejadas por usuarios 
+- [ ] Rework y participacion real de un consumidor en una tienda
 - [ ] Visualización 3D de productos
-- [ ] Servicios y otras recomendaciones
 
 - **Arquitectura:** Frontend y Backend completamente desacoplados. 
   - 🔗 [Repositorio del Backend](https://github.com/AikePetunia/ARmar-Backend)

@@ -5,13 +5,15 @@ import {
   normalizeFilters,
   type PriceFilters,
 } from "@components/Filters/filterOptions";
+import { writeProductTags } from "@components/Filters/productTags";
+import { isProductTag, toProductTags } from "@components/Filters/tags";
 
 const messages = [
-  "Ryzen 5 7600x...",
+  "Ryzen 5 7600X...",
   "Quest 2 VR...",
   "3090...",
   "32Gb Ram...",
-  "DDR5...",
+  "Silla ergonomica...",
   "Hatsune Miku...",
 ];
 
@@ -78,8 +80,7 @@ export function SearchInput({
 
   const executeSearch = () => {
     const query = text.trim();
-    const hasFilters =
-      tags.length > 0 || Object.values(filters).some(Boolean);
+    const hasFilters = tags.length > 0 || Object.values(filters).some(Boolean);
     if (query.includes("*") || (query === "" && !hasFilters)) {
       // sin texto ni filtros no hay busqueda: se deja el cursor en el campo
       inputRef.current?.focus();
@@ -91,7 +92,9 @@ export function SearchInput({
     Object.entries(normalizeFilters(filters)).forEach(([key, value]) => {
       if (value) params.set(key, value);
     });
-    if (tags.length) params.set("tags", tags.join(","));
+    const storeTags = tags.filter((tag) => !isProductTag(tag));
+    if (storeTags.length) params.set("tags", storeTags.join(","));
+    writeProductTags(params, toProductTags(tags));
 
     inputRef.current?.blur();
     onSearch();

@@ -13,12 +13,10 @@
   position: sticky;
   top: 80px;
   align-self: flex-start;
-  /* con las etiquetas puede ser mas alta que la pantalla */
   max-height: calc(100vh - 100px);
   overflow-y: auto;
 }
 
-/* que el flex no aplaste los bloques cuando hay scroll */
 .filters-container > * {
   flex-shrink: 0;
 }
@@ -29,7 +27,6 @@
   gap: 6px;
 }
 
-/* etiquetas mas compactas que en el desplegable */
 .filter-tags > [role="button"] {
   padding: 3px 6px;
   border-radius: 8px;
@@ -156,8 +153,35 @@
   font-size: 12px;
 }
 
+.custom-checkbox:focus-visible {
+  outline: 2px solid var(--color-lime-400);
+  outline-offset: 2px;
+}
+
 .checkbox-label {
   color: #ddd;
+}
+
+.checkbox-total {
+  margin-left: auto;
+  color: #888;
+  font-size: 12px;
+}
+
+.facet-more {
+  align-self: flex-start;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--color-lime-400);
+  font-size: 0.8rem;
+}
+
+.facet-more:hover {
+  transform: none;
+  box-shadow: none;
+  text-decoration: underline;
 }
 
 .filters-container > span {
@@ -172,8 +196,6 @@
     max-height: none;
   }
 
-  /* con menos de 16px iOS hace zoom al tocar el campo, por eso el tamaño
-     se logra con menos padding y no con menos letra */
   .generic-input, .generic-select {
     font-size: 16px;
     padding: 5px 8px;
@@ -243,6 +265,28 @@
   gap: 8px;
   margin-bottom: 12px;
   font-size: 0.85rem;
+}
+
+.remove-filters {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+}
+
+.remove-filters p {
+  margin: 0;
+  text-align: center;
+}
+
+.remove-filters .active-filters {
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+.remove-filters .facet-more {
+  align-self: center;
 }
 
 .active-filters__chip {
