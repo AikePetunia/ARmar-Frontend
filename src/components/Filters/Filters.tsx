@@ -3,13 +3,14 @@ import type { Facets } from "@/types/facets";
 import { FacetFilters } from "./FacetFilters";
 import { TagFilters } from "./TagFilters";
 import {
+  matchingQueryTags,
   readProductTags,
   toggleProductTag,
   writeProductTags,
 } from "./productTags";
 import { readTags } from "./tags";
 import { useSearchParams } from "react-router-dom";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { PROVINCES, SORT_OPTIONS, normalizeFilters, onlyDigits } from "./filterOptions";
 
 type FiltersProps = {
@@ -29,8 +30,28 @@ export function Filters({ facets, onApply }: FiltersProps) {
     province: searchParams.get("province") ?? "",
   });
 
+  const query = searchParams.get("q") ?? "";
+  const urlProductTags = readProductTags(searchParams);
+  const userTouchedFacets = useRef(false);
+
   const [draftTags, setDraftTags] = useState(() => readTags(searchParams));
-  const productTags = readProductTags(searchParams);
+  const [draftProductTags, setDraftProductTags] = useState(() =>
+    urlProductTags.length > 0
+      ? urlProductTags
+      : matchingQueryTags(facets, query),
+  );
+
+  // Si las facetas llegan despues del mount y no hay filtros aplicados en la URL,
+  // autoselecciona los tags que coinciden con la busqueda (ej. "ram" -> Memoria RAM).
+  useEffect(() => {
+    if (userTouchedFacets.current || urlProductTags.length > 0 || !facets) {
+      return;
+    }
+    const matched = matchingQueryTags(facets, query);
+    if (matched.length > 0) {
+      setDraftProductTags(matched);
+    }
+  }, [facets, query, urlProductTags.length]);
 
   const hasFilters =
     !!searchParams.get("sort") ||
@@ -38,7 +59,8 @@ export function Filters({ facets, onApply }: FiltersProps) {
     !!searchParams.get("maxPrice") ||
     !!searchParams.get("province") ||
     !!searchParams.get("tags") ||
-    productTags.length > 0 ||
+    urlProductTags.length > 0 ||
+    draftProductTags.length > 0 ||
     draftTags.length > 0;
 
   const toggleTag = (tag: string) => {
@@ -47,13 +69,24 @@ export function Filters({ facets, onApply }: FiltersProps) {
     );
   };
 
+  const toggleFacet = (tag: string) => {
+    userTouchedFacets.current = true;
+    setDraftProductTags((prev) => toggleProductTag(prev, tag));
+  };
+
   const tagsChanged =
     [...draftTags].sort().join() !== readTags(searchParams).sort().join();
 
+  const productTagsChanged =
+    [...draftProductTags].sort().join() !== [...urlProductTags].sort().join();
+
   // hay algo que aplicar solo si lo que esta en los campos difiere de la URL
-  const hasChanges = tagsChanged || Object.entries(draftFilters).some(
-    ([key, value]) => value !== (searchParams.get(key) ?? ""),
-  );
+  const hasChanges =
+    tagsChanged ||
+    productTagsChanged ||
+    Object.entries(draftFilters).some(
+      ([key, value]) => value !== (searchParams.get(key) ?? ""),
+    );
 
   const handleChange = (key: string, value: string) => {
     setDraftFilters((prev) => ({
@@ -62,7 +95,7 @@ export function Filters({ facets, onApply }: FiltersProps) {
     }));
   };
 
-  const updateUrl = (nextProductTags: string[]) => {
+  const applyFilters = () => {
     const normalized = normalizeFilters(draftFilters);
     setDraftFilters(normalized);
 
@@ -77,29 +110,21 @@ export function Filters({ facets, onApply }: FiltersProps) {
 
     if (draftTags.length) next.set("tags", draftTags.join(","));
     else next.delete("tags");
-    writeProductTags(next, nextProductTags);
+    writeProductTags(next, draftProductTags);
 
     // Otros filtros = otro set de resultados, se vuelve a la primera pagina.
     next.delete("page");
     setSearchParams(next);
-  };
-
-  const applyFilters = () => {
-    updateUrl(productTags);
     onApply?.();
     // setIsOpen(false);
   };
-
-  // Se aplica al instante (junto con lo que haya sin aplicar), porque elegir un
-  // tipo cambia que filtros hay para mostrar.
-  const toggleFacet = (tag: string) =>
-    updateUrl(toggleProductTag(productTags, tag));
 
   const applyOnEnter = (event: React.KeyboardEvent) => {
     if (event.key === "Enter") applyFilters();
   };
 
   const cleanFilters = () => {
+    userTouchedFacets.current = true;
     const next = new URLSearchParams(searchParams);
     Object.keys(draftFilters).forEach((key) => {
       next.delete(key);
@@ -110,6 +135,7 @@ export function Filters({ facets, onApply }: FiltersProps) {
     setSearchParams(next);
     setDraftFilters({ sort: "", minPrice: "", maxPrice: "", province: "" });
     setDraftTags([]);
+    setDraftProductTags([]);
   };
 
   return (
@@ -197,7 +223,7 @@ export function Filters({ facets, onApply }: FiltersProps) {
         </div>
         <FacetFilters
           facets={facets}
-          selected={productTags}
+          selected={draftProductTags}
           onToggle={toggleFacet}
         />
         <TagFilters selected={draftTags} onToggle={toggleTag} />

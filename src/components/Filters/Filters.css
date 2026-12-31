@@ -1,11 +1,11 @@
 .filters-container {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   background-color: rgba(20, 20, 20, 0.6); 
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   width: 360px; 
   font-family: "JetBrains Mono", monospace;
   color: #ededed;
@@ -115,21 +115,23 @@
 .checkbox-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
 }
 
 .checkbox-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.25;
 }
 
 .custom-checkbox {
   appearance: none;
-  width: 18px;
-  height: 18px;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
   background-color: rgba(0, 0, 0, 0.3);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 4px;
@@ -150,7 +152,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   color: white;
-  font-size: 12px;
+  font-size: 10px;
 }
 
 .custom-checkbox:focus-visible {
@@ -165,7 +167,7 @@
 .checkbox-total {
   margin-left: auto;
   color: #888;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .facet-more {

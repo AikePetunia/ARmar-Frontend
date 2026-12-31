@@ -35,8 +35,15 @@ export const tagging1 = [
 
 export const tagging2 = [
   {
-    type: "Usados/outlet",
+    type: "Usados",
+    icon: "fa-solid fa-clock-rotate-left fa-sm",
+    tooltip: "Productos usados o seminuevos que ya tuvieron uso previo.",
+  },
+  {
+    type: "Outlet",
     icon: "fa-solid fa-box-open fa-sm",
+    tooltip:
+      "Productos de outlet, open box, exhibición o reacondicionados (refurbished).",
   },
   {
     type: "Combos",
@@ -81,7 +88,8 @@ export const toStoreRoles = (tags: string[]) =>
 // Estas etiquetas hablan del producto y no de la tienda: al buscar se convierten
 // en tags de producto (ver productTags.ts)
 const PRODUCT_TAGS_BY_TAG: Record<string, string[]> = {
-  "Usados/outlet": ["estado:usado", "estado:outlet"],
+  Usados: ["estado:usado"],
+  Outlet: ["estado:outlet"],
   Combos: ["tipo:combo"],
   Simuladores: ["tipo:simulador"],
 };

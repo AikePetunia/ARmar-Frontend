@@ -44,10 +44,8 @@ export function useSearchQueryParams() {
     offset: (page - 1) * SEARCH_LIMIT,
   };
 
-  // El panel se reinicia si cambia algo que edita como borrador. Los filtros de
-  // producto y la pagina los lee directo de la URL.
+  // El panel se reinicia si cambia algun filtro en la URL (ej. al quitar un chip).
   const draftParams = new URLSearchParams(searchParams);
-  draftParams.delete("filtros");
   draftParams.delete("page");
   const filtersKey = draftParams.toString();
 

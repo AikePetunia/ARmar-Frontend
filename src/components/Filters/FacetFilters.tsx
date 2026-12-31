@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Facets } from "@/types/facets";
-import { facetGroups, type FacetOption } from "./productTags";
+import { facetGroups, TAG_TOOLTIPS, type FacetOption } from "./productTags";
 
-const MAX_VISIBLE = 6;
+const MAX_VISIBLE = 4;
 
 type FacetFiltersProps = {
   facets: Facets | null;
@@ -48,7 +48,7 @@ function FacetGroup({ title, options, onToggle }: FacetGroupProps) {
       <span className="filter-title">{title}</span>
       <div className="checkbox-list">
         {visible.map(({ tag, label, total, checked }) => (
-          <label key={tag} className="checkbox-item">
+          <label key={tag} className="checkbox-item" title={TAG_TOOLTIPS[tag]}>
             <input
               type="checkbox"
               className="custom-checkbox"

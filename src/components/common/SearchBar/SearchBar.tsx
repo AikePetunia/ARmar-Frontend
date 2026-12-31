@@ -140,13 +140,14 @@ export function SearchBar() {
               <br />
               <div className="sb__tagging-2">
                 <h2>En |</h2>
-                {tagging2.map(({ type, icon }) => (
+                {tagging2.map(({ type, icon, tooltip }) => (
                   <TagItem
                     key={type}
                     type={type}
                     icon={icon}
                     tagging={2}
                     selected={activeTags.includes(type)}
+                    tooltip={tooltip}
                     onToggle={() => toggleTag(type)}
                   />
                 ))}

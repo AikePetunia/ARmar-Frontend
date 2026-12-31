@@ -5,6 +5,7 @@ type TagItemProps = {
   icon: string;
   tagging: 1 | 2;
   selected: boolean;
+  tooltip?: string;
   onToggle: () => void;
 };
 
@@ -13,6 +14,7 @@ export function TagItem({
   icon,
   tagging,
   selected,
+  tooltip,
   onToggle,
 }: TagItemProps) {
   return (
@@ -21,6 +23,7 @@ export function TagItem({
       role="button"
       tabIndex={0}
       aria-pressed={selected}
+      title={tooltip}
       onClick={onToggle}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
